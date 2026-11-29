@@ -263,6 +263,22 @@
   .sbx-note { font-size: 11.5px; color: var(--ink-faint); margin: 10px 0 0; }
   .sbx-msg { font-size: 12.5px; color: var(--vermillion); margin: 8px 0 0; min-height: 0; }
   .sbx-done { font-family: var(--font-display); font-size: 15px; color: var(--ink); margin: 4px 0; }
+  /* 11-28: "等他下一章" button in the top bar (shown after the first choice) opens a bottom sheet with the same subscribe box. */
+  .top-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
+  .wait-btn {
+    border: 1px solid var(--bronze); background: var(--bronze-soft); color: var(--bronze); border-radius: 999px;
+    font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 4px 10px; cursor: pointer; white-space: nowrap;
+    animation: fadeIn 0.5s ease both;
+  }
+  .wait-btn[hidden] { display: none; }
+  .sheet-panel { position: fixed; inset: 0; z-index: 50; background: rgba(10,7,5,0.55); display: flex; justify-content: center; align-items: flex-end; }
+  .sheet-panel[hidden] { display: none; }
+  .sheet-inner {
+    width: 100%; max-width: 520px; background: var(--bg); border-radius: 16px 16px 0 0; position: relative;
+    padding: 30px 22px calc(22px + env(safe-area-inset-bottom, 0px)); animation: fadeIn 0.3s ease both;
+  }
+  .sheet-inner .subscribe-box { margin-top: 0; }
+  .sheet-close { position: absolute; top: 6px; right: 10px; border: none; background: transparent; color: var(--ink-faint); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 6px; }
   .divination { margin-top: 20px; background: var(--surface); border: 1px solid var(--surface-line); border-radius: 14px; padding: 18px; text-align: center; }
   .div-title { font-family: var(--font-display); font-weight: 700; font-size: 14.5px; margin: 0 0 4px; }
   .div-sub { font-size: 11.5px; color: var(--ink-faint); margin: 0 0 14px; }
@@ -288,9 +304,23 @@
       <button id="backBtn" class="back-btn" onclick="goBack()" hidden>↶ 上一步</button>
     </div>
     <div class="chapter-tag" id="chapterTag">大婚之夜</div>
-    <button id="muteBtn" class="mute-btn" onclick="toggleMute()">🔊</button>
+    <div class="top-right">
+      <button id="waitBtn" class="wait-btn" onclick="openSubscribeSheet()" hidden>等他下一章</button>
+      <button id="muteBtn" class="mute-btn" onclick="toggleMute()">🔊</button>
+    </div>
   </div>
   <div id="app"></div>
+  <div id="subscribeSheet" class="sheet-panel" onclick="if (event.target === this) closeSubscribeSheet()" hidden>
+    <div class="sheet-inner">
+      <button class="sheet-close" onclick="closeSubscribeSheet()" aria-label="关闭">×</button>
+      <div class="subscribe-box" id="sheetBox">
+        <p class="sbx-line">他的故事还没写完。<br>留个邮箱，下一章写好，我第一个告诉你。</p>
+        <div class="sbx-row"><input class="sbx-input" id="sheetEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的邮箱" /><button class="draw-btn sbx-btn" onclick="submitSubscribe('float')">等他</button></div>
+        <p class="sbx-msg" id="sheetMsg"></p>
+        <p class="sbx-note">只用来通知纸上秦新章和新 demo，不发别的。</p>
+      </div>
+    </div>
+  </div>
   <audio id="bgm" loop></audio>
 </div>
 
@@ -532,6 +562,25 @@ window.addEventListener('pagehide', trackLeave);
 function recordChoice(key, value) {
   state.choices[key] = value;
   ga('choice_click', { game_id: 'dahunye', choice_key: key, choice_value: value });
+  waitUnlocked = true;
+  updateWaitBtn();
+}
+
+// 11-28: top-bar "等他下一章" button. Appears after the first choice, hidden on the report page
+// (it has its own box) and once this browser has subscribed.
+var waitUnlocked = false;
+function hasSubscribed() { try { return localStorage.getItem('dahunye_subscribed') === '1'; } catch (e) { return false; } }
+function updateWaitBtn() {
+  var b = document.getElementById('waitBtn');
+  if (b) b.hidden = !waitUnlocked || current === 'report' || hasSubscribed();
+}
+function openSubscribeSheet() {
+  ga('subscribe_open', { game_id: 'dahunye', source: 'float', screen_id: current });
+  document.getElementById('subscribeSheet').hidden = false;
+}
+function closeSubscribeSheet() {
+  document.getElementById('subscribeSheet').hidden = true;
+  updateWaitBtn();
 }
 
 var FLAVOR_LINES = {
@@ -580,6 +629,7 @@ function renderCurrent() {
     if (current === 'v0') initIntro();
   }
   document.getElementById('backBtn').hidden = navStack.length === 0;
+  updateWaitBtn();
   scrollTop();
   trackScreen();
 }
@@ -633,10 +683,12 @@ function renderEnding(key) {
 // Report-page subscribe box (11-22): same Google Form「KXStudio 订阅」as the homepage; rows land in「KXStudio 订阅名单」.
 var SUBSCRIBE_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScgHdyV5TfxXRqYUURTgg8ynIXPsHvvVwGKkXi-onM_e32y5Q/formResponse';
 var subscribing = false;
-function submitSubscribe() {
+function submitSubscribe(source) {
   if (subscribing) return;
-  var input = document.getElementById('subEmail');
-  var msg = document.getElementById('subMsg');
+  source = source === 'float' ? 'float' : 'report';
+  var ids = source === 'float' ? { input: 'sheetEmail', msg: 'sheetMsg', box: 'sheetBox' } : { input: 'subEmail', msg: 'subMsg', box: 'subscribeBox' };
+  var input = document.getElementById(ids.input);
+  var msg = document.getElementById(ids.msg);
   var email = (input.value || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = '邮箱好像不太对，再看一眼？'; return; }
   subscribing = true;
@@ -644,8 +696,9 @@ function submitSubscribe() {
   // Google Forms blocks cross-origin reads, so with no-cors a sent request counts as success.
   fetch(SUBSCRIBE_FORM, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ 'entry.579516729': email }) })
     .then(function () {
-      ga('subscribe', { game_id: 'dahunye', ending: state.ending, source: 'report' });
-      document.getElementById('subscribeBox').innerHTML = '<p class="sbx-done">记下了。下一章见。</p>';
+      ga('subscribe', { game_id: 'dahunye', ending: state.ending, source: source, screen_id: current });
+      try { localStorage.setItem('dahunye_subscribed', '1'); } catch (e) {}
+      document.getElementById(ids.box).innerHTML = '<p class="sbx-done">记下了。下一章见。</p>';
     })
     .catch(function () { msg.textContent = '没送出去，稍后再试一次？'; })
     .then(function () { subscribing = false; });
@@ -684,7 +737,7 @@ function renderReport() {
 
   html += '<div class="subscribe-box" id="subscribeBox">';
   html += '<p class="sbx-line">他的故事还没写完。<br>留个邮箱，下一章写好，我第一个告诉你。</p>';
-  html += '<div class="sbx-row"><input class="sbx-input" id="subEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的邮箱" /><button class="draw-btn sbx-btn" onclick="submitSubscribe()">等他</button></div>';
+  html += '<div class="sbx-row"><input class="sbx-input" id="subEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的邮箱" /><button class="draw-btn sbx-btn" onclick="submitSubscribe(\'report\')">等他</button></div>';
   html += '<p class="sbx-msg" id="subMsg"></p>';
   html += '<p class="sbx-note">只用来通知纸上秦新章和新 demo，不发别的。</p>';
   html += '</div>';
