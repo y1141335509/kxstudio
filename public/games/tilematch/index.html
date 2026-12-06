@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>叠叠牌 · KXStudio</title>
+<style>
+:root{--bg:#1f1a17;--panel:#2b2420;--ink:#f3e9dc;--mute:#a89a8a;--accent:#d9a441;--red:#c0503f;--tile:#f6ead2;--tile-edge:#b99a63}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+#app{width:100%;max-width:480px;padding:10px 12px 24px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+h1{font-size:16px;margin:0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+button{background:var(--panel);color:var(--ink);border:1px solid #4a3f37;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+button.on{background:var(--accent);color:#2b2010;border-color:var(--accent)}
+button:disabled{opacity:.35}
+#info{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;margin:4px 0}
+#board{position:relative;margin:8px auto;}
+.tile{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--tile);border:2px solid var(--tile-edge);border-radius:8px;box-shadow:0 3px 0 #8c7243,0 4px 6px rgba(0,0,0,.45);cursor:pointer;transition:filter .15s,transform .15s,left .2s,top .2s}
+.tile.cov{filter:brightness(.5);cursor:default}
+.tile:not(.cov):active{transform:scale(.92)}
+#slot{display:flex;gap:4px;justify-content:center;padding:8px;background:var(--panel);border-radius:12px;border:2px solid #4a3f37;margin-top:12px;min-height:calc(var(--s) + 22px)}
+#slot.warn{border-color:var(--red)}
+.cell{width:var(--s);height:var(--s);border-radius:8px;background:rgba(255,255,255,.05);position:relative}
+.cell .tile{position:static;width:100%;height:100%;box-shadow:0 2px 0 #8c7243}
+.pop{animation:pop .25s forwards}
+@keyframes pop{to{transform:scale(0);opacity:0}}
+#toast{height:22px;text-align:center;font-size:14px;color:var(--accent);margin-top:6px}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:999}
+#overlay .box{background:var(--panel);border-radius:14px;padding:22px 26px;text-align:center;min-width:240px}
+#overlay h2{margin:0 0 6px}
+#overlay p{color:var(--mute);font-size:13px;margin:4px 0 14px}
+#overlay button{margin:3px}
+details{margin-top:18px;font-size:13px;color:var(--mute);line-height:1.6}
+summary{cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>叠叠牌</h1><div id="sets"></div></header>
+  <div class="bar" id="levels"></div>
+  <div id="info"><span id="lv"></span><span id="left"></span></div>
+  <div id="board"></div>
+  <div id="toast"></div>
+  <div id="slot"></div>
+  <div class="bar" style="justify-content:center">
+    <button id="undo">↩ 撤销 (1)</button>
+    <button id="shuf">🔀 洗牌 (1)</button>
+    <button id="retry">重开本关</button>
+    <button id="reroll">换种摆法</button>
+  </div>
+  <details id="devnote" open style="display:none"><summary>试玩时看什么</summary>
+  <div>1. 难度：1–3 关是否太简单？第几关开始会输？输的时候是「差一点」还是「莫名其妙」？<br>
+  2. 手感：点牌飞入、消除的速度和反馈舒不舒服；被压住的牌（变暗）一眼能看出来吗？<br>
+  3. 牌面：点右上角在「历史牌面」和「水果牌面」之间切换，对比同一关玩起来的感觉；历史牌面里相近的牌会不会认错？<br>
+  4. 这个玩法本身会让你想多玩几关吗？还是玩 5 分钟就腻？<br>
+  <span style="color:#7d7063">说明：这是原型，牌面是系统 emoji 占位，无音效、无广告、无存档。每关必有解（按生成顺序一定能通关）。统计只存在你这台浏览器里。</span></div></details>
+</div>
+<div id="overlay"><div class="box"><h2 id="ot"></h2><p id="op"></p><div id="ob"></div></div></div>
+
+<script>
+const SETS={
+  history:{name:'历史牌面',items:[['🏺','陶罐'],['📜','竹简'],['⚔️','宝剑'],['🔔','编钟'],['👑','王冠'],['🐉','龙纹'],['🏯','城楼'],['🏹','弓箭'],['🍵','茶盏'],['🪙','铜钱'],['🐎','战马'],['🏮','灯笼']]},
+  fruit:{name:'水果牌面',items:[['🍎','苹果'],['🍊','橘子'],['🍋','柠檬'],['🍇','葡萄'],['🍓','草莓'],['🍑','桃子'],['🍒','樱桃'],['🥝','猕猴桃'],['🍉','西瓜'],['🍌','香蕉'],['🍍','菠萝'],['🥕','胡萝卜']]}
+};
+// 每层: [偏移x, 偏移y, 行...]  '#'=有牌 '.'=空
+const full=(w,h)=>Array.from({length:h},()=>'#'.repeat(w));
+const LEVELS=[
+ {types:3,cap:2,layers:[[0,0,...full(3,3)],[.5,.5,...full(2,2)]]},
+ {types:4,cap:2,layers:[[0,0,...full(4,3)],[.5,.5,...full(3,2)]]},
+ {types:5,cap:2,layers:[[0,0,...full(4,4)],[.5,.5,...full(3,3)]]},
+ {types:6,cap:3,layers:[[0,0,...full(5,4)],[.5,.5,...full(4,3)],[1,1,...full(3,2)]]},
+ {types:7,cap:3,layers:[[0,0,...full(5,5)],[.5,.5,...full(4,4)],[1,1,...full(3,3)],[1.5,1.5,...full(2,2)]]},
+ {types:8,cap:4,layers:[[0,0,'######','##..##','##..##','######'],[.5,.5,'####','#..#','####'],[1,1,'##','##']]},
+ {types:9,cap:4,layers:[[0,0,'#######','#.....#','#.....#','#.....#','#######'],[.5,.5,'######','#....#','#....#','######'],[1,1,'####','#..#','####'],[1.5,1.5,'##','##']]},
+ {types:10,cap:4,layers:[[0,0,...full(6,6)],[.5,.5,...full(5,5)],[1,1,...full(4,4)],[1.5,1.5,...full(3,3)]]},
+ {types:11,cap:5,layers:[[0,0,...full(7,6)],[.5,.5,...full(6,5)],[1,1,...full(5,4)],[1.5,1.5,...full(4,3)],[2,2,...full(3,2)]]},
+ {types:12,cap:5,layers:[[0,0,...full(7,7)],[.5,.5,...full(6,6)],[1,1,...full(5,5)],[1.5,1.5,...full(4,4)],[2,2,...full(3,3)]]}
+];
+const SLOT_MAX=7;
+let setKey='history',lv=0,rerollN=0,tiles=[],slot=[],lastId=null,locked=false,undoLeft=1,shufLeft=1,attempt=1;
+const $=id=>document.getElementById(id);
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function stats(){try{return JSON.parse(localStorage.getItem('tm_stats')||'{}')}catch(e){return{}}}
+function saveStats(s){try{localStorage.setItem('tm_stats',JSON.stringify(s))}catch(e){}}
+function bump(field){const s=stats();const k='L'+(lv+1);s[k]=s[k]||{a:0,w:0};s[k][field]++;saveStats(s)}
+
+function covers(a,b){ // a 压住 b
+  return a.l>b.l && Math.abs(a.x-b.x)<1 && Math.abs(a.y-b.y)<1;
+}
+function isFree(t){
+  if(t.state!=='board')return false;
+  return !tiles.some(o=>o.state==='board'&&covers(o,t));
+}
+
+function build(){
+  const def=LEVELS[lv];const R=rng(lv*7919+rerollN*104729+1);
+  let ps=[];
+  def.layers.forEach((L,li)=>{
+    const [ox,oy,...rows]=L;
+    rows.forEach((row,r)=>[...row].forEach((c,cI)=>{if(c==='#')ps.push({x:cI+ox,y:r+oy,l:li})}));
+  });
+  const extra=ps.length%3; // 多余的从最上层去掉
+  if(extra)ps.sort((a,b)=>a.l-b.l||0),ps=ps.slice(0,ps.length-extra);
+  tiles=ps.map((p,i)=>({id:i,...p,type:-1,state:'board'}));
+  // 生成可解：每次从“当前可点”的牌里取三张同一种，再拿走
+  const order=[];for(let i=0;i<def.types;i++)order.push(i);
+  let bag=[];const nextType=()=>{if(!bag.length){bag=order.slice().sort(()=>R()-.5)}return bag.pop()};
+  // 1) 随机造一个「一张一张拿」的合法顺序（永远有解：最上面那张总能点）
+  const remain=new Set(tiles.map(t=>t.id)),seq=[];
+  while(remain.size){
+    const f=[...remain].filter(id=>{for(const o of remain){if(o!==id&&covers(tiles[o],tiles[id]))return false}return true});
+    const id=f[Math.floor(R()*f.length)];seq.push(id);remain.delete(id);
+  }
+  // 2) 按这个顺序发牌：槽里同时占用不超过 cap 格 → 按这个顺序点，一定能通关
+  //    cap 越大，同种牌在顺序里隔得越远，越需要「先攒着」，越难
+  const cap=def.cap||2;const pend={};const total=seq.length;
+  seq.forEach((id,i)=>{
+    const left=total-i;const need=Object.values(pend).reduce((s,p)=>s+(p?3-p:0),0);
+    const pendTypes=Object.keys(pend).filter(k=>pend[k]>0);
+    const occ=pendTypes.reduce((s,k)=>s+pend[k],0);
+    const canNew=occ<cap&&left-1>=need+2;
+    let ty;
+    if(pendTypes.length&&(!canNew||R()<.45)){
+      const two=pendTypes.filter(k=>pend[k]===2);const pool=(!canNew&&two.length)?two:pendTypes;
+      ty=+pool[Math.floor(R()*pool.length)]}
+    else{const idle=order.filter(k=>!pend[k]);ty=idle[Math.floor(R()*idle.length)]}
+    tiles[id].type=ty;pend[ty]=((pend[ty]||0)+1)%3;
+  });
+  slot=[];lastId=null;locked=false;undoLeft=1;shufLeft=1;
+  render();
+}
+
+let U=48,S=44;
+function layout(){
+  const maxX=Math.max(...tiles.map(t=>t.x))+1,maxY=Math.max(...tiles.map(t=>t.y))+1;
+  const avail=Math.min(window.innerWidth,480)-24;
+  U=Math.min(56,Math.floor(avail/maxX));S=Math.floor(U*.94);
+  const b=$('board');b.style.width=maxX*U+'px';b.style.height=maxY*U+'px';
+  document.documentElement.style.setProperty('--s',Math.min(S,Math.floor((avail-40)/SLOT_MAX))+'px');
+}
+function face(t){return SETS[setKey].items[t.type][0]}
+function el(t,inSlot){
+  const d=document.createElement('div');d.className='tile';d.textContent=face(t);
+  d.style.fontSize=(S*.62)+'px';
+  if(!inSlot){d.style.width=d.style.height=S+'px';d.style.left=t.x*U+'px';d.style.top=t.y*U+'px';d.style.zIndex=t.l;
+    if(!isFree(t))d.classList.add('cov');d.onclick=()=>pick(t.id)}
+  return d;
+}
+function render(){
+  layout();
+  const b=$('board');b.innerHTML='';
+  tiles.filter(t=>t.state==='board').forEach(t=>b.appendChild(el(t)));
+  const sl=$('slot');sl.innerHTML='';
+  for(let i=0;i<SLOT_MAX;i++){const c=document.createElement('div');c.className='cell';
+    if(slot[i]!==undefined)c.appendChild(el(tiles[slot[i]],true));sl.appendChild(c)}
+  sl.classList.toggle('warn',slot.length>=SLOT_MAX-1);
+  const remain=tiles.filter(t=>t.state!=='gone').length;
+  $('lv').textContent='第 '+(lv+1)+' 关 · '+LEVELS[lv].types+' 种牌 · 第 '+attempt+' 次尝试';
+  $('left').textContent='剩 '+remain+' 张';
+  $('undo').textContent='↩ 撤销 ('+undoLeft+')';$('undo').disabled=undoLeft<1||lastId===null;
+  $('shuf').textContent='🔀 洗牌 ('+shufLeft+')';$('shuf').disabled=shufLeft<1;
+  document.querySelectorAll('#levels button').forEach((b,i)=>b.classList.toggle('on',i===lv));
+  document.querySelectorAll('#sets button').forEach(b=>b.classList.toggle('on',b.dataset.k===setKey));
+}
+function toast(m){$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',1400)}
+
+function pick(id){
+  const t=tiles[id];if(locked||!isFree(t))return;
+  t.state='slot';
+  // 插到同种牌后面，没有就放末尾
+  let at=-1;slot.forEach((sid,i)=>{if(tiles[sid].type===t.type)at=i});
+  if(at>=0)slot.splice(at+1,0,id);else slot.push(id);
+  lastId=id;render();
+  const same=slot.filter(sid=>tiles[sid].type===t.type);
+  if(same.length>=3){
+    locked=true;lastId=null;
+    setTimeout(()=>{
+      same.slice(0,3).forEach(sid=>{tiles[sid].state='gone';slot.splice(slot.indexOf(sid),1)});
+      toast('✨ '+SETS[setKey].items[t.type][1]);
+      locked=false;render();checkEnd();
+    },260);
+  }else checkEnd();
+}
+function checkEnd(){
+  if(tiles.every(t=>t.state==='gone')){bump('w');return end(true)}
+  if(slot.length>=SLOT_MAX&&!locked){bump('a2');end(false)}
+}
+function end(win){
+  locked=true;
+  $('ot').textContent=win?'过关 🎉':'槽满了';
+  const s=stats()['L'+(lv+1)]||{a:0,w:0};
+  $('op').textContent=(win?'第 '+attempt+' 次尝试通过':'再来一次？')+'（本关累计：开局 '+s.a+' 次，通过 '+s.w+' 次）';
+  const ob=$('ob');ob.innerHTML='';
+  const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('overlay').style.display='none';f()};ob.appendChild(b)};
+  if(win&&lv<LEVELS.length-1)mk('下一关',()=>start(lv+1));
+  if(win&&lv===LEVELS.length-1){$('op').textContent+=' · 已通关全部 10 关'}
+  mk(win?'重玩本关':'重试',()=>start(lv,true));
+  $('overlay').style.display='flex';
+}
+function start(n,isRetry){
+  if(n!==lv){rerollN=0;attempt=1}else if(isRetry)attempt++;
+  lv=n;bump('a');build();
+}
+$('undo').onclick=()=>{
+  if(locked||lastId===null||undoLeft<1)return;
+  const i=slot.indexOf(lastId);if(i<0)return;
+  slot.splice(i,1);tiles[lastId].state='board';lastId=null;undoLeft--;render();
+};
+$('shuf').onclick=()=>{
+  if(locked||shufLeft<1)return;
+  const b=tiles.filter(t=>t.state==='board');const types=b.map(t=>t.type);
+  for(let i=types.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[types[i],types[j]]=[types[j],types[i]]}
+  b.forEach((t,i)=>t.type=types[i]);shufLeft--;render();
+};
+$('retry').onclick=()=>start(lv,true);
+$('reroll').onclick=()=>{rerollN++;start(lv,true)};
+// 关卡按钮 & 牌面切换
+LEVELS.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>start(i);$('levels').appendChild(b)});
+Object.entries(SETS).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.name;b.dataset.k=k;b.onclick=()=>{setKey=k;render()};$('sets').appendChild(b)});
+$('sets').style.display='flex';$('sets').style.gap='6px';
+window.addEventListener('resize',render);
+if(/[?&]dev=1/.test(location.search))$('devnote').style.display='block';
+start(0);
+</script>
+</body>
+</html>

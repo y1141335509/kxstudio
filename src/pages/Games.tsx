@@ -8,6 +8,7 @@ const Games: React.FC = () => {
   const [isHoveringDahunye, setIsHoveringDahunye] = useState(false);
   const [isHoveringGuapai, setIsHoveringGuapai] = useState(false);
   const [isHoveringAnqiu, setIsHoveringAnqiu] = useState(false);
+  const [isHoveringTilematch, setIsHoveringTilematch] = useState(false);
 
   const handlePlayGame = () => {
     window.location.href = '/games/watermelon/';
@@ -55,6 +56,14 @@ const Games: React.FC = () => {
 
   const handlePlayAnqiuInNewTab = () => {
     window.open('/games/anqiu/', '_blank');
+  };
+
+  const handlePlayTilematchGame = () => {
+    window.location.href = '/games/tilematch/';
+  };
+
+  const handlePlayTilematchInNewTab = () => {
+    window.open('/games/tilematch/', '_blank');
   };
 
   const handlePlayDahunyeGame = () => {
@@ -129,6 +138,60 @@ const Games: React.FC = () => {
                   </button>
                   <button
                     onClick={handlePlayDahunyeInNewTab}
+                    className="play-button secondary"
+                  >
+                    <span className="button-icon">🔗</span>
+                    新窗口打开
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="game-card" onMouseEnter={() => setIsHoveringTilematch(true)} onMouseLeave={() => setIsHoveringTilematch(false)}>
+            <div className="game-preview">
+              <div className="game-icon">
+                <span className={`game-emoji ${isHoveringTilematch ? 'bounce' : ''}`}>🏺</span>
+                <div className="icon-glow"></div>
+              </div>
+
+              <div className="game-info">
+                <div className="game-badge">🆕 休闲 · 三消</div>
+                <h2 className="game-title">叠叠牌</h2>
+                <p className="game-description">
+                  牌一层压着一层，先拿最上面的，凑齐三张一样的就消掉。别让底下的槽满了——十关，牌面是中国古物。
+                </p>
+
+                <div className="game-features">
+                  <div className="feature-item">
+                    <span className="feature-icon">🎴</span>
+                    <span>10关</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🏺</span>
+                    <span>古物牌面</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">↩️</span>
+                    <span>撤销·洗牌</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🧩</span>
+                    <span>每关有解</span>
+                  </div>
+                </div>
+
+                <div className="game-actions">
+                  <button
+                    onClick={handlePlayTilematchGame}
+                    className="play-button primary"
+                  >
+                    <span className="button-icon">🎮</span>
+                    开始游戏
+                    <div className="button-shine"></div>
+                  </button>
+                  <button
+                    onClick={handlePlayTilematchInNewTab}
                     className="play-button secondary"
                   >
                     <span className="button-icon">🔗</span>
