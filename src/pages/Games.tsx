@@ -9,6 +9,7 @@ const Games: React.FC = () => {
   const [isHoveringGuapai, setIsHoveringGuapai] = useState(false);
   const [isHoveringAnqiu, setIsHoveringAnqiu] = useState(false);
   const [isHoveringTilematch, setIsHoveringTilematch] = useState(false);
+  const [isHoveringCoffee, setIsHoveringCoffee] = useState(false);
 
   const handlePlayGame = () => {
     window.location.href = '/games/watermelon/';
@@ -64,6 +65,14 @@ const Games: React.FC = () => {
 
   const handlePlayTilematchInNewTab = () => {
     window.open('/games/tilematch/', '_blank');
+  };
+
+  const handlePlayCoffeeGame = () => {
+    window.location.href = 'https://family-claude.taile17815.ts.net/coffee-city/';
+  };
+
+  const handlePlayCoffeeInNewTab = () => {
+    window.open('https://family-claude.taile17815.ts.net/coffee-city/', '_blank', 'noopener');
   };
 
   const handlePlayDahunyeGame = () => {
@@ -138,6 +147,61 @@ const Games: React.FC = () => {
                   </button>
                   <button
                     onClick={handlePlayDahunyeInNewTab}
+                    className="play-button secondary"
+                  >
+                    <span className="button-icon">🔗</span>
+                    新窗口打开
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="game-card" onMouseEnter={() => setIsHoveringCoffee(true)} onMouseLeave={() => setIsHoveringCoffee(false)}>
+            <div className="game-preview">
+              <div className="game-icon">
+                <span className={`game-emoji ${isHoveringCoffee ? 'bounce' : ''}`}>☕</span>
+                <div className="icon-glow"></div>
+              </div>
+
+              <div className="game-info">
+                <div className="game-badge">🆕 经营 · 模拟</div>
+                <h2 className="game-title">Coffee City</h2>
+                <p className="game-description">
+                  和柴犬店员一起开一家小咖啡馆：做咖啡、招呼客人、布置店面，慢慢把店开大。
+                </p>
+                <p className="game-author" style={{ fontSize: '13px', opacity: 0.75, margin: '0 0 12px' }}>游戏制作人：Sheng</p>
+
+                <div className="game-features">
+                  <div className="feature-item">
+                    <span className="feature-icon">🐕</span>
+                    <span>柴犬咖啡馆</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🛠️</span>
+                    <span>店面装修扩建</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🎁</span>
+                    <span>扭蛋收集</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🔑</span>
+                    <span>英文界面·需登录</span>
+                  </div>
+                </div>
+
+                <div className="game-actions">
+                  <button
+                    onClick={handlePlayCoffeeGame}
+                    className="play-button primary"
+                  >
+                    <span className="button-icon">🎮</span>
+                    开始营业
+                    <div className="button-shine"></div>
+                  </button>
+                  <button
+                    onClick={handlePlayCoffeeInNewTab}
                     className="play-button secondary"
                   >
                     <span className="button-icon">🔗</span>
