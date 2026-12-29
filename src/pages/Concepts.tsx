@@ -91,37 +91,39 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
   };
 
   return (
-    <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3 }}>
+    <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 2, md: 4 }, alignItems: { md: 'center' } }}>
       <Box
         component="img"
         src={c.image}
         alt={c.title}
         sx={{
           display: 'block',
-          width: '100%',
+          width: { xs: '100%', md: '40%' },
+          flexShrink: 0,
           aspectRatio: '4 / 5',
           objectFit: 'cover',
           objectPosition: 'center top',
           borderRadius: 2,
         }}
       />
-      <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', mt: 2 }}>
+      <Box sx={{ flex: 1, minWidth: 0, textAlign: { xs: 'center', md: 'left' } }}>
+      <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
         {c.badge}
       </Typography>
-      <Typography variant="h5" component="h2" sx={{ textAlign: 'center', mt: 1, fontWeight: 600 }}>
+      <Typography variant="h5" component="h2" sx={{ mt: 1, fontWeight: 600 }}>
         {c.title}
       </Typography>
-      <Typography sx={{ textAlign: 'center', mt: 1.5, fontStyle: 'italic' }}>{c.hook}</Typography>
+      <Typography sx={{ mt: 1.5, fontStyle: 'italic' }}>{c.hook}</Typography>
       <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', lineHeight: 1.8 }}>
         {c.desc}
       </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mt: 2 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: { xs: 'center', md: 'flex-start' }, mt: 2 }}>
         {c.tags.map((t) => (
           <Chip key={t} label={t} size="small" variant="outlined" />
         ))}
       </Box>
 
-      <Box sx={{ mt: 3, textAlign: 'center' }}>
+      <Box sx={{ mt: 3 }}>
         <Button
           variant="contained"
           size="large"
@@ -135,10 +137,10 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
 
       {voted && !sent && (
         <Box sx={{ mt: 3 }}>
-          <Typography variant="body2" sx={{ textAlign: 'center', mb: 1 }}>
+          <Typography variant="body2" sx={{ mb: 1 }}>
             想第一时间知道它做出来没？留个邮箱（不留也行）
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Box sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'center', md: 'flex-start' }, flexWrap: 'wrap' }}>
             <TextField
               size="small"
               placeholder="邮箱或手机号"
@@ -151,17 +153,18 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
             </Button>
           </Box>
           {msg && (
-            <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', mt: 1, color: 'error.main' }}>
+            <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'error.main' }}>
               {msg}
             </Typography>
           )}
         </Box>
       )}
       {sent && (
-        <Typography variant="body2" sx={{ textAlign: 'center', mt: 3 }}>
+        <Typography variant="body2" sx={{ mt: 3 }}>
           记下了，有消息第一个告诉你。
         </Typography>
       )}
+      </Box>
     </Paper>
   );
 };
@@ -175,7 +178,7 @@ const Concepts: React.FC = () => {
       <Typography sx={{ textAlign: 'center', mt: 1.5, mb: 4, color: 'text.secondary' }}>
         这些还只是点子，没有做出来。你点「我想玩」，我就知道先做哪个。
       </Typography>
-      <Box sx={{ display: 'grid', gap: 3, maxWidth: 560, mx: 'auto' }}>
+      <Box sx={{ display: 'grid', gap: 3, maxWidth: 900, mx: 'auto' }}>
         {CONCEPTS.map((c) => (
           <ConceptCard key={c.id} c={c} />
         ))}
