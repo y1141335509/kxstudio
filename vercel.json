@@ -119,6 +119,8 @@
   "rewrites": [
     { "source": "/games", "destination": "/index.html" },
     { "source": "/games/", "destination": "/index.html" },
+    { "source": "/concepts", "destination": "/index.html" },
+    { "source": "/concepts/", "destination": "/index.html" },
     { "source": "/resources", "destination": "/index.html" },
     { "source": "/resources/", "destination": "/index.html" },
     { "source": "/about-us", "destination": "/index.html" },

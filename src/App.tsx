@@ -15,6 +15,7 @@ import CharacterPage from './components/CharacterPage/CharacterPage';
 import SilverPage from './components/CharacterPage/SilverPage/SilverPage';
 import Qi from './components/CharacterPage/QiPage/QiPage';
 import Games from './pages/Games'; // 主要的游戏页面组件
+import Concepts from './pages/Concepts'; // 概念投票页
 import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/games" element={<Games />} />
         <Route path="/games/watermelon" element={<Games />} />
+        <Route path="/concepts" element={<Concepts />} />
         <Route path="/character-page" element={<CharacterPage />} />
         <Route path="/character-page/silver" element={<SilverPage />} />
         <Route path="/character-page/qipage" element={<Qi />} />
