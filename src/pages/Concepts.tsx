@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 // 加一个新点子 = 往这个数组里加一项。id 用英文小写，会作为 GA 事件的 concept_id。
 type Concept = {
   id: string;
-  emoji: string;
+  image: string;
   badge: string;
   title: string;
   hook: string;
@@ -20,8 +20,8 @@ type Concept = {
 const CONCEPTS: Concept[] = [
   {
     id: 'yeyin',
-    emoji: '🏁',
-    badge: '🏁 概念 · 竞速 × 乙女',
+    image: '/images/concepts/yeyin.jpg',
+    badge: '概念 · 竞速 × 乙女',
     title: '《夜银》（暂名）',
     hook: '他赢过所有人，却不肯说那一场是怎么赢的。',
     desc: '一辆官方从没发售过的枪灰银跑车，一个开车不压线的人。你坐在副驾，做他的领航员：他手动过弯，你决定，要不要把方向盘交给自动驾驶。',
@@ -92,10 +92,20 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
 
   return (
     <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3 }}>
-      <Box sx={{ textAlign: 'center', fontSize: 56, lineHeight: 1.2 }} aria-hidden="true">
-        {c.emoji}
-      </Box>
-      <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', mt: 1 }}>
+      <Box
+        component="img"
+        src={c.image}
+        alt={c.title}
+        sx={{
+          display: 'block',
+          width: '100%',
+          aspectRatio: '4 / 5',
+          objectFit: 'cover',
+          objectPosition: 'center top',
+          borderRadius: 2,
+        }}
+      />
+      <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', mt: 2 }}>
         {c.badge}
       </Typography>
       <Typography variant="h5" component="h2" sx={{ textAlign: 'center', mt: 1, fontWeight: 600 }}>
