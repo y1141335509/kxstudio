@@ -7,15 +7,44 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 // 加一个新点子 = 往这个数组里加一项。id 用英文小写，会作为 GA 事件的 concept_id。
+type Link = { label: string; href: string };
 type Concept = {
   id: string;
-  image: string;
-  badge: string;
   title: string;
   hook: string;
-  desc: string;
-  tags: string[];
+  image?: string;
+  badge?: string;
+  desc?: string;
+  tags?: string[];
+  links?: Link[];
 };
+
+const play = (path: string): Link[] => [{ label: '去玩', href: path }];
+const watch = (href: string): Link[] => [{ label: '去看', href }];
+
+// 已经上线的：只放链接，不投票
+const LIVE: Concept[] = [
+  {
+    id: 'xiushiguan',
+    title: '修史馆系列',
+    hook: '同一个执笔人，穿进一个又一个朝代：纸上秦、胤禛、南唐、三国，还有太子之争。',
+    links: [
+      { label: '看连载', href: 'https://www.lofter.com/front/blog/collection/share?collectionId=29822983' },
+      { label: '看短片', href: 'https://www.youtube.com/@katharineruoxi/shorts' },
+    ],
+  },
+  { id: 'hello_emily', title: 'Hello Emily', hook: 'H1B 续签前夜，她把公司救了回来。', links: watch('https://www.youtube.com/shorts/bhOpL2qs_ng') },
+  { id: 'dahunye', title: '大婚之夜', hook: '他问你怕不怕。你的每个选择，他都记得。', links: play('/games/dahunye/') },
+  { id: 'eighteen', title: '十八岁那年，我生命的一束光', hook: '八年后在纽约，她好像又看见了他。' },
+  { id: 'coffee_city', title: 'Coffee City', hook: '和柴犬店员一起把咖啡馆开大。', links: play('https://family-claude.taile17815.ts.net/coffee-city/') },
+  { id: 'tilematch', title: '叠叠牌', hook: '三张一样就消掉，别让槽满了。', links: play('/games/tilematch/') },
+  { id: 'anqiu', title: '风起安丘', hook: '端起铁锅，守住安丘城。', links: play('/games/anqiu/') },
+  { id: 'guapai', title: '六十四卦牌', hook: '心里想一件事，抽一张。', links: play('/games/guapai/') },
+  { id: 'chuxin', title: '初心', hook: '12 个回合，找到你真正想走的路。', links: play('/games/chuxin/') },
+  { id: 'mihoyo', title: '收购米哈游', hook: '你是基金掌舵人，目标：拿下它。', links: play('/games/mihoyo/') },
+  { id: 'immortality', title: '永生之战', hook: '活到 100 岁，就能等到永生。', links: play('/games/immortality/') },
+  { id: 'watermelon', title: '切西瓜大师', hook: '切得爽，也得看着你的血糖。', links: play('/games/watermelon/') },
+];
 
 const CONCEPTS: Concept[] = [
   {
@@ -32,7 +61,7 @@ const CONCEPTS: Concept[] = [
     image: '/images/concepts/chef.jpg',
     badge: '概念 · 料理 × 养成',
     title: '《厨神》',
-    hook: '我成了绝世厨师，做不出你想吃的饭。',
+    hook: '菜系可以学，他的口味要一口一口试。',
     desc: '你想成为最好的厨师。学菜系，记住他的口味，把每一道菜都做给他。可以在游戏里做，也可以打开摄像头，真刀真火做一次。',
     tags: ['菜系与口味', '摄像头真做菜', '双人口味联机'],
   },
@@ -45,6 +74,25 @@ const CONCEPTS: Concept[] = [
     desc: '你是刚拿到融资的创始人，他是坐在桌子对面的投资人陆泽。钱、时间、见面的机会，样样都有价码；而他的朋友圈里，有一条只有你看得见。',
     tags: ['创业题材', '筹码博弈', '多角关系'],
   },
+  { id: 'first_cup', title: '第一杯', hook: '你随口点的那杯，他记了很多年。' },
+  { id: 'startup', title: '初创公司', hook: '四个人，四种喜欢你。想留下新的人，就得放下一个旧的。' },
+  { id: 'wangbujian', title: '王不见王', hook: '两位敌国君主，三十年不相见，只靠国书。' },
+  { id: 'fusheng', title: '浮生六记', hook: '两百年前，沈复和芸的寻常日子。' },
+  { id: 'wuzitianshu', title: '无字天书', hook: '她的第一次出发，他的第 1995 次。', links: watch('https://www.youtube.com/shorts/Gq66lkC5dpw') },
+  { id: 'qianzai', title: '千载不忘', hook: '身为女国君，这桩案子你得自己查。' },
+  { id: 'immigration', title: '留学生大战移民局', hook: '抽签、补件、等通知，你能撑到第几关？' },
+  { id: 'luanshi', title: '最后的乱世', hook: '战国末年，你是史书不会记的那个人。' },
+  { id: 'isabella', title: '伊莎贝拉一世', hook: '下令的是你，审判的也是你。' },
+  { id: 'dark_throne', title: '暗黑王座', hook: '要让帝国活下去，你愿意做到哪一步？' },
+  { id: 'assassin', title: '刺杀今上', hook: '你杀了皇帝。然后呢？' },
+  { id: 'lan_intel', title: '兰小姐的情报网', hook: '消息价高者得。怎么赚钱，你得自己想明白。' },
+  { id: 'godless', title: '不属于神的地方', hook: '神管得到的地方，没有自由。' },
+  { id: 'curse', title: '神的诅咒', hook: '全能，不死，所以很无聊。' },
+  { id: 'sun_saint', title: '太阳古国的圣女', hook: '他们拜的是她的神，却不知道她是谁。' },
+  { id: 'washed_hands', title: '三次金盆洗手', hook: '一个人，三次金盆洗手，一次比一次难。' },
+  { id: 'encounters', title: '与你的1001次初遇', hook: '游戏里认识很久的人，要见面了。' },
+  { id: 'peace', title: '平安喜乐', hook: '你的平安喜乐，有人在替你付代价。' },
+  { id: 'obsidian', title: '黑曜之心', hook: '新来的那个花花公子，开着全世界只有一辆的车。' },
 ];
 
 const SUBSCRIBE_URL =
@@ -76,7 +124,7 @@ function markVoted(id: string) {
   }
 }
 
-const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
+const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable }) => {
   const [voted, setVoted] = useState<boolean>(() => hasVoted(c.id));
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
@@ -110,49 +158,71 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
 
   return (
     <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Box
-        component="img"
-        src={c.image}
-        alt={c.title}
-        sx={{
-          display: 'block',
-          width: '100%',
-          aspectRatio: { xs: '1 / 1', md: '4 / 5' },
-          objectFit: 'cover',
-          objectPosition: 'center top',
-          borderRadius: 2,
-        }}
-      />
+      {c.image && (
+        <Box
+          component="img"
+          src={c.image}
+          alt={c.title}
+          sx={{
+            display: 'block',
+            width: '100%',
+            aspectRatio: { xs: '1 / 1', md: '4 / 5' },
+            objectFit: 'cover',
+            objectPosition: 'center top',
+            borderRadius: 2,
+          }}
+        />
+      )}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', textAlign: 'center' }}>
-      <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
-        {c.badge}
-      </Typography>
+      {c.badge && (
+        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+          {c.badge}
+        </Typography>
+      )}
       <Typography variant="h5" component="h2" sx={{ mt: 1, fontWeight: 600 }}>
         {c.title}
       </Typography>
       <Typography sx={{ mt: 1.5, fontStyle: 'italic' }}>{c.hook}</Typography>
-      <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', lineHeight: 1.8 }}>
-        {c.desc}
-      </Typography>
+      {c.desc && (
+        <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', lineHeight: 1.8 }}>
+          {c.desc}
+        </Typography>
+      )}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mt: 2 }}>
-        {c.tags.map((t) => (
+        {(c.tags || []).map((t) => (
           <Chip key={t} label={t} size="small" variant="outlined" />
         ))}
       </Box>
 
-      <Box sx={{ mt: 'auto', pt: 3 }}>
-        <Button
-          variant="contained"
-          size="large"
-          onClick={vote}
-          disabled={voted}
-          sx={{ px: 5, textTransform: 'none' }}
-        >
-          {voted ? '已收到你的一票' : '我想玩'}
-        </Button>
+      <Box sx={{ mt: 'auto', pt: 3, display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {(c.links || []).map((l) => (
+          <Button
+            key={l.href}
+            variant="outlined"
+            size="large"
+            href={l.href}
+            target={l.href.startsWith('/') ? undefined : '_blank'}
+            rel="noopener"
+            onClick={() => track('concept_open', { concept_id: c.id })}
+            sx={{ textTransform: 'none' }}
+          >
+            {l.label}
+          </Button>
+        ))}
+        {votable && (
+          <Button
+            variant="contained"
+            size="large"
+            onClick={vote}
+            disabled={voted}
+            sx={{ px: 5, textTransform: 'none' }}
+          >
+            {voted ? '已收到你的一票' : '我想玩'}
+          </Button>
+        )}
       </Box>
 
-      {voted && !sent && (
+      {votable && voted && !sent && (
         <Box sx={{ mt: 3 }}>
           <Typography variant="body2" sx={{ mb: 1 }}>
             想第一时间知道它做出来没？留个邮箱（不留也行）
@@ -196,19 +266,44 @@ function shuffled<T>(list: T[]): T[] {
   return a;
 }
 
+const gridSx = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+  gap: 3,
+  maxWidth: { xs: 560, md: 1100 },
+  mx: 'auto',
+};
+
 const Concepts: React.FC = () => {
-  const [concepts] = useState(() => shuffled(CONCEPTS));
+  // 有图的排前面，有图和没图的各自随机
+  const [concepts] = useState(() => [
+    ...shuffled(CONCEPTS.filter((c) => c.image)),
+    ...shuffled(CONCEPTS.filter((c) => !c.image)),
+  ]);
   return (
     <Box sx={{ py: { xs: 4, md: 6 }, px: 1 }}>
-      <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontWeight: 600 }}>
+      <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontWeight: 600, mb: 4 }}>
         你想先玩哪个？
+      </Typography>
+
+      <Typography variant="h5" component="h2" sx={{ textAlign: 'center', fontWeight: 600, mb: 3 }}>
+        现在就能玩、能看
+      </Typography>
+      <Box sx={gridSx}>
+        {LIVE.map((c) => (
+          <ConceptCard key={c.id} c={c} votable={false} />
+        ))}
+      </Box>
+
+      <Typography variant="h5" component="h2" sx={{ textAlign: 'center', fontWeight: 600, mt: 7 }}>
+        还没做，你来选
       </Typography>
       <Typography sx={{ textAlign: 'center', mt: 1.5, mb: 4, color: 'text.secondary' }}>
         这些还只是点子，没有做出来。你点「我想玩」，我就知道先做哪个。
       </Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 3, maxWidth: { xs: 560, md: 1100 }, mx: 'auto' }}>
+      <Box sx={gridSx}>
         {concepts.map((c) => (
-          <ConceptCard key={c.id} c={c} />
+          <ConceptCard key={c.id} c={c} votable />
         ))}
       </Box>
     </Box>
