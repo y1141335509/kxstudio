@@ -3,6 +3,8 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
@@ -124,7 +126,7 @@ function markVoted(id: string) {
   }
 }
 
-const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable }) => {
+const ConceptCard: React.FC<{ c: Concept; showLinks: boolean }> = ({ c, showLinks }) => {
   const [voted, setVoted] = useState<boolean>(() => hasVoted(c.id));
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
@@ -157,75 +159,47 @@ const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable })
   };
 
   return (
-    <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Paper elevation={2} sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 3, display: 'flex', flexDirection: 'column', textAlign: 'center', minWidth: 0 }}>
       {c.image && (
         <Box
           component="img"
           src={c.image}
           alt={c.title}
-          sx={{
-            display: 'block',
-            width: '100%',
-            aspectRatio: { xs: '1 / 1', md: '4 / 5' },
-            objectFit: 'cover',
-            objectPosition: 'center top',
-            borderRadius: 2,
-          }}
+          sx={{ display: 'block', width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', objectPosition: 'center top', borderRadius: 2, mb: 1.5 }}
         />
       )}
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', textAlign: 'center' }}>
-      {c.badge && (
-        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
-          {c.badge}
-        </Typography>
-      )}
-      <Typography variant="h5" component="h2" sx={{ mt: 1, fontWeight: 600 }}>
+      <Typography component="h2" sx={{ fontWeight: 600 }}>
         {c.title}
       </Typography>
-      <Typography sx={{ mt: 1.5, fontStyle: 'italic' }}>{c.hook}</Typography>
-      {c.desc && (
-        <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', lineHeight: 1.8 }}>
-          {c.desc}
-        </Typography>
-      )}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mt: 2 }}>
-        {(c.tags || []).map((t) => (
-          <Chip key={t} label={t} size="small" variant="outlined" />
-        ))}
+      <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>
+        {c.hook}
+      </Typography>
+
+      <Box sx={{ mt: 'auto', pt: 1.5, display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {showLinks &&
+          (c.links || []).map((l) => (
+            <Button
+              key={l.href}
+              variant="contained"
+              size="small"
+              href={l.href}
+              target={l.href.startsWith('/') ? undefined : '_blank'}
+              rel="noopener"
+              onClick={() => track('concept_open', { concept_id: c.id })}
+              sx={{ textTransform: 'none' }}
+            >
+              {l.label}
+            </Button>
+          ))}
+        <Button variant="outlined" color="inherit" size="small" onClick={vote} disabled={voted} sx={{ textTransform: 'none' }}>
+          {voted ? '已收到你的一票' : '感兴趣'}
+        </Button>
       </Box>
 
-      <Box sx={{ mt: 'auto', pt: 3, display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
-        {(c.links || []).map((l) => (
-          <Button
-            key={l.href}
-            variant="contained"
-            size="large"
-            href={l.href}
-            target={l.href.startsWith('/') ? undefined : '_blank'}
-            rel="noopener"
-            onClick={() => track('concept_open', { concept_id: c.id })}
-            sx={{ textTransform: 'none' }}
-          >
-            {l.label}
-          </Button>
-        ))}
-        {votable && (
-          <Button
-            variant="contained"
-            size="large"
-            onClick={vote}
-            disabled={voted}
-            sx={{ px: 5, textTransform: 'none' }}
-          >
-            {voted ? '已收到你的一票' : '我想玩'}
-          </Button>
-        )}
-      </Box>
-
-      {votable && voted && !sent && (
-        <Box sx={{ mt: 3 }}>
-          <Typography variant="body2" sx={{ mb: 1 }}>
-            想第一时间知道它做出来没？留个邮箱（不留也行）
+      {voted && !sent && (
+        <Box sx={{ mt: 1.5 }}>
+          <Typography variant="caption" sx={{ display: 'block', mb: 1 }}>
+            有新进展告诉你？留个邮箱（不留也行）
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
             <TextField
@@ -233,9 +207,9 @@ const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable })
               placeholder="邮箱或手机号"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              sx={{ flex: '1 1 160px' }}
+              sx={{ flex: '1 1 120px' }}
             />
-            <Button variant="outlined" onClick={notify} sx={{ textTransform: 'none' }}>
+            <Button variant="outlined" color="inherit" size="small" onClick={notify} sx={{ textTransform: 'none' }}>
               通知我
             </Button>
           </Box>
@@ -247,11 +221,10 @@ const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable })
         </Box>
       )}
       {sent && (
-        <Typography variant="body2" sx={{ mt: 3 }}>
+        <Typography variant="caption" sx={{ display: 'block', mt: 1.5 }}>
           记下了，有消息第一个告诉你。
         </Typography>
       )}
-      </Box>
     </Paper>
   );
 };
@@ -266,44 +239,61 @@ function shuffled<T>(list: T[]): T[] {
   return a;
 }
 
+// 筛选分类：没列在这里的都算「现代」
+const FILTERS = ['全部', '古风历史', '现代', '奇幻', '小游戏'];
+const CATEGORY: Record<string, string> = {
+  xiushiguan: '古风历史', dahunye: '古风历史', wangbujian: '古风历史', fusheng: '古风历史', qianzai: '古风历史',
+  luanshi: '古风历史', isabella: '古风历史', assassin: '古风历史', washed_hands: '古风历史',
+  wuzitianshu: '奇幻', dark_throne: '奇幻', godless: '奇幻', curse: '奇幻', sun_saint: '奇幻',
+  coffee_city: '小游戏', tilematch: '小游戏', anqiu: '小游戏', guapai: '小游戏', chuxin: '小游戏',
+  mihoyo: '小游戏', immortality: '小游戏', watermelon: '小游戏',
+};
+
 const gridSx = {
   display: 'grid',
-  gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-  gap: 3,
-  maxWidth: { xs: 560, md: 1100 },
+  gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+  gap: { xs: 1.5, md: 2 },
+  maxWidth: 1100,
   mx: 'auto',
 };
 
 const Concepts: React.FC = () => {
-  // 有图的排前面，有图和没图的各自随机
-  const [concepts] = useState(() => [
-    ...shuffled(CONCEPTS.filter((c) => c.image)),
-    ...shuffled(CONCEPTS.filter((c) => !c.image)),
-  ]);
+  const [tab, setTab] = useState(0);
+  const [filter, setFilter] = useState('全部');
+  // 第一个 tab 放全部：有图的排前面，有图和没图的各自随机
+  const [all] = useState(() => {
+    const list = [...LIVE, ...CONCEPTS];
+    return [...shuffled(list.filter((c) => c.image)), ...shuffled(list.filter((c) => !c.image))];
+  });
+  const shown =
+    tab === 0
+      ? all.filter((c) => filter === '全部' || (CATEGORY[c.id] || '现代') === filter)
+      : [...LIVE, ...CONCEPTS].filter((c) => c.links);
+
   return (
-    <Box sx={{ py: { xs: 4, md: 6 }, px: 1 }}>
-      <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontWeight: 600, mb: 4 }}>
+    <Box sx={{ py: { xs: 3, md: 5 }, px: 1 }}>
+      <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontWeight: 600 }}>
         你想先玩哪个？
       </Typography>
-
-      <Typography variant="h5" component="h2" sx={{ textAlign: 'center', fontWeight: 600, mb: 3 }}>
-        现在就能玩、能看
-      </Typography>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} centered textColor="inherit" sx={{ mt: 2, mb: 2 }}>
+        <Tab label="选你感兴趣的" />
+        <Tab label="现在能玩能看" />
+      </Tabs>
+      {tab === 0 && (
+        <>
+          <Typography variant="body2" sx={{ textAlign: 'center', mb: 2, color: 'text.secondary' }}>
+            做了的、没做的都在这里。点「感兴趣」，我就知道先做哪个。
+          </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mb: 3 }}>
+            {FILTERS.map((f) => (
+              <Chip key={f} label={f} variant={filter === f ? 'filled' : 'outlined'} onClick={() => setFilter(f)} />
+            ))}
+          </Box>
+        </>
+      )}
       <Box sx={gridSx}>
-        {LIVE.map((c) => (
-          <ConceptCard key={c.id} c={c} votable={false} />
-        ))}
-      </Box>
-
-      <Typography variant="h5" component="h2" sx={{ textAlign: 'center', fontWeight: 600, mt: 7 }}>
-        还没做，你来选
-      </Typography>
-      <Typography sx={{ textAlign: 'center', mt: 1.5, mb: 4, color: 'text.secondary' }}>
-        这些还只是点子，没有做出来。你点「我想玩」，我就知道先做哪个。
-      </Typography>
-      <Box sx={gridSx}>
-        {concepts.map((c) => (
-          <ConceptCard key={c.id} c={c} votable />
+        {shown.map((c) => (
+          <ConceptCard key={`${tab}-${c.id}`} c={c} showLinks={tab === 1} />
         ))}
       </Box>
     </Box>
