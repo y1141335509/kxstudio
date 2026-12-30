@@ -1,16 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 const Games: React.FC = () => {
-  const [isHovering, setIsHovering] = useState(false);
-  const [isHoveringImmortal, setIsHoveringImmortal] = useState(false);
-  const [isHoveringMihoyo, setIsHoveringMihoyo] = useState(false);
-  const [isHoveringChuxin, setIsHoveringChuxin] = useState(false);
-  const [isHoveringDahunye, setIsHoveringDahunye] = useState(false);
-  const [isHoveringGuapai, setIsHoveringGuapai] = useState(false);
-  const [isHoveringAnqiu, setIsHoveringAnqiu] = useState(false);
-  const [isHoveringTilematch, setIsHoveringTilematch] = useState(false);
-  const [isHoveringCoffee, setIsHoveringCoffee] = useState(false);
-
   const handlePlayGame = () => {
     window.location.href = '/games/watermelon/';
   };
@@ -94,7 +84,7 @@ const Games: React.FC = () => {
 
       <header className="page-header">
         <div className="header-content">
-          <h1>🎮 我的游戏世界</h1>
+          <h1>我的游戏世界</h1>
           <p className="subtitle">精心打造的Web游戏体验</p>
           <div className="header-line"></div>
         </div>
@@ -102,13 +92,8 @@ const Games: React.FC = () => {
       
       <main className="games-content">
         <div className="games-grid">
-          <div className="game-card" onMouseEnter={() => setIsHoveringDahunye(true)} onMouseLeave={() => setIsHoveringDahunye(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringDahunye ? 'bounce' : ''}`}>👑</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
                 <div className="game-badge">修史馆系列 · 纸上秦</div>
                 <h2 className="game-title">大婚之夜</h2>
@@ -119,19 +104,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">📖</span>
                     <span>原著改编</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🔀</span>
                     <span>分支选择</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🎯</span>
                     <span>3种结局</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">💭</span>
                     <span>专一被记得</span>
                   </div>
                 </div>
@@ -141,7 +122,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayDahunyeGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -149,7 +129,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayDahunyeInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -157,15 +136,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringCoffee(true)} onMouseLeave={() => setIsHoveringCoffee(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringCoffee ? 'bounce' : ''}`}>☕</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🆕 经营 · 模拟</div>
+                <div className="game-badge">经营 · 模拟</div>
                 <h2 className="game-title">Coffee City</h2>
                 <p className="game-description">
                   和柴犬店员一起开一家小咖啡馆：做咖啡、招呼客人、布置店面，慢慢把店开大。
@@ -174,19 +148,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🐕</span>
                     <span>柴犬咖啡馆</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🛠️</span>
                     <span>店面装修扩建</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🎁</span>
                     <span>扭蛋收集</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🔑</span>
                     <span>英文界面·需登录</span>
                   </div>
                 </div>
@@ -196,7 +166,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayCoffeeGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始营业
                     <div className="button-shine"></div>
                   </button>
@@ -204,7 +173,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayCoffeeInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -212,15 +180,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringTilematch(true)} onMouseLeave={() => setIsHoveringTilematch(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringTilematch ? 'bounce' : ''}`}>🏺</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🆕 休闲 · 三消</div>
+                <div className="game-badge">休闲 · 三消</div>
                 <h2 className="game-title">叠叠牌</h2>
                 <p className="game-description">
                   牌一层压着一层，先拿最上面的，凑齐三张一样的就消掉。别让底下的槽满了——十关，牌面是中国古物。
@@ -228,19 +191,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🎴</span>
                     <span>10关</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🏺</span>
                     <span>古物牌面</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">↩️</span>
                     <span>撤销·洗牌</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🧩</span>
                     <span>每关有解</span>
                   </div>
                 </div>
@@ -250,7 +209,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayTilematchGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -258,7 +216,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayTilematchInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -266,15 +223,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringAnqiu(true)} onMouseLeave={() => setIsHoveringAnqiu(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringAnqiu ? 'bounce' : ''}`}>🥟</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🆕 料理 · 守城</div>
+                <div className="game-badge">料理 · 守城</div>
                 <h2 className="game-title">风起安丘</h2>
                 <p className="game-description">
                   锅还热着，怪已经来了。端起铁锅、甩出肉包，用一道道家常料理守住安丘城——南瓜汤、豆汁一路升到第五重，终极形态才会揭晓。
@@ -283,19 +235,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🏯</span>
                     <span>12关守城</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🍲</span>
                     <span>料理五阶觉醒</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🛡️</span>
                     <span>五槽装备</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">💾</span>
                     <span>双存档</span>
                   </div>
                 </div>
@@ -305,7 +253,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayAnqiuGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始守城
                     <div className="button-shine"></div>
                   </button>
@@ -313,7 +260,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayAnqiuInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -321,13 +267,8 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringGuapai(true)} onMouseLeave={() => setIsHoveringGuapai(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringGuapai ? 'bounce' : ''}`}>☯️</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
                 <div className="game-badge">周易 · 占卜</div>
                 <h2 className="game-title">六十四卦牌</h2>
@@ -338,19 +279,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🎴</span>
                     <span>64张卦牌</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">📜</span>
                     <span>周易卦辞原文</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">💡</span>
                     <span>现代解读</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🔀</span>
                     <span>洗牌翻牌</span>
                   </div>
                 </div>
@@ -360,7 +297,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayGuapaiGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始抽牌
                     <div className="button-shine"></div>
                   </button>
@@ -368,7 +304,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayGuapaiInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -376,15 +311,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringChuxin(true)} onMouseLeave={() => setIsHoveringChuxin(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringChuxin ? 'bounce' : ''}`}>💫</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🏆 原创作品</div>
+                <div className="game-badge">原创作品</div>
                 <h2 className="game-title">初心</h2>
                 <p className="game-description">
                   一个探索内心与选择的互动叙事游戏。在天赋与期待之间，
@@ -393,19 +323,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🎭</span>
                     <span>互动叙事</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">💭</span>
                     <span>深度问卷</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🎯</span>
                     <span>多重结局</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">✨</span>
                     <span>内心探索</span>
                   </div>
                 </div>
@@ -415,7 +341,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayChuxinGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -423,7 +348,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayChuxinInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -431,15 +355,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringMihoyo(true)} onMouseLeave={() => setIsHoveringMihoyo(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringMihoyo ? 'bounce' : ''}`}>💼</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🏆 原创作品</div>
+                <div className="game-badge">原创作品</div>
                 <h2 className="game-title">收购米哈游</h2>
                 <p className="game-description">
                   一个关于资本运作与战略决策的模拟游戏。作为基金掌舵人，
@@ -448,19 +367,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">💰</span>
                     <span>资本运作</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">📊</span>
                     <span>策略决策</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">📰</span>
                     <span>舆论影响</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🎯</span>
                     <span>多重结局</span>
                   </div>
                 </div>
@@ -470,7 +385,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayMihoyoGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -478,7 +392,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayMihoyoInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -486,15 +399,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHoveringImmortal(true)} onMouseLeave={() => setIsHoveringImmortal(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHoveringImmortal ? 'bounce' : ''}`}>⚱️</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🏆 原创作品</div>
+                <div className="game-badge">原创作品</div>
                 <h2 className="game-title">永生之战</h2>
                 <p className="game-description">
                   一个关于人生选择与命运的策略游戏。从童年到老年，
@@ -503,19 +411,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🎯</span>
                     <span>人生策略</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">⚖️</span>
                     <span>平衡机制</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">🎭</span>
                     <span>随机事件</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">📈</span>
                     <span>成长系统</span>
                   </div>
                 </div>
@@ -525,7 +429,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayImmortalGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -533,7 +436,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayImmortalInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -541,15 +443,10 @@ const Games: React.FC = () => {
             </div>
           </div>
 
-          <div className="game-card" onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
+          <div className="game-card">
             <div className="game-preview">
-              <div className="game-icon">
-                <span className={`game-emoji ${isHovering ? 'bounce' : ''}`}>🍉</span>
-                <div className="icon-glow"></div>
-              </div>
-
               <div className="game-info">
-                <div className="game-badge">🏆 原创作品</div>
+                <div className="game-badge">原创作品</div>
                 <h2 className="game-title">切西瓜大师</h2>
                 <p className="game-description">
                   一个融合策略与反应的创新小游戏。在享受切西瓜乐趣的同时，
@@ -558,19 +455,15 @@ const Games: React.FC = () => {
 
                 <div className="game-features">
                   <div className="feature-item">
-                    <span className="feature-icon">🍉</span>
                     <span>多种特殊西瓜</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">⚖️</span>
                     <span>平衡策略</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">✨</span>
                     <span>华丽特效</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">📱</span>
                     <span>移动支持</span>
                   </div>
                 </div>
@@ -580,7 +473,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayGame}
                     className="play-button primary"
                   >
-                    <span className="button-icon">🎮</span>
                     开始游戏
                     <div className="button-shine"></div>
                   </button>
@@ -588,7 +480,6 @@ const Games: React.FC = () => {
                     onClick={handlePlayInNewTab}
                     className="play-button secondary"
                   >
-                    <span className="button-icon">🔗</span>
                     新窗口打开
                   </button>
                 </div>
@@ -878,6 +769,7 @@ const Games: React.FC = () => {
         .feature-item {
           display: flex;
           align-items: center;
+          justify-content: center;
           gap: 10px;
           padding: 12px 16px;
           background: rgba(191, 217, 215, 0.1);

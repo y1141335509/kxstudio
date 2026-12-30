@@ -32,7 +32,7 @@ const Header: React.FC = () => {
                 }
               }}
             >
-              🎮 游戏
+              游戏
             </Button>
             <Button color="inherit" component={RouterLink} to="/concepts">
               概念

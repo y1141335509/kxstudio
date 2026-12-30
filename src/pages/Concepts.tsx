@@ -148,7 +148,7 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
           disabled={voted}
           sx={{ px: 5, textTransform: 'none' }}
         >
-          {voted ? '已收到你的一票 ✓' : '我想玩'}
+          {voted ? '已收到你的一票' : '我想玩'}
         </Button>
       </Box>
 

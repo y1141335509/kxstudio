@@ -219,7 +219,7 @@ const characters = [
         <li>表面冷漠，内心温暖</li>
         <li>极度自律，追求完美</li>
         <li>浪漫与克制并存</li>
-      经典台词：“这不是我的婚戒，也可以是我们的婚戒。” 💍
+      经典台词：“这不是我的婚戒，也可以是我们的婚戒。”
     </Typography>, avatar: '/images/character-page/盛泽-avatar.png'
   },
   {
