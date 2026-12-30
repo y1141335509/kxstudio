@@ -32,10 +32,10 @@ const Header: React.FC = () => {
                 }
               }}
             >
-              游戏
+              作品
             </Button>
             <Button color="inherit" component={RouterLink} to="/concepts">
-              概念
+              测一测
             </Button>
             <Button color="inherit" component={RouterLink} to="/character-page">
               角色
