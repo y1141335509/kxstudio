@@ -198,7 +198,7 @@ const ConceptCard: React.FC<{ c: Concept; votable: boolean }> = ({ c, votable })
         {(c.links || []).map((l) => (
           <Button
             key={l.href}
-            variant="outlined"
+            variant="contained"
             size="large"
             href={l.href}
             target={l.href.startsWith('/') ? undefined : '_blank'}
