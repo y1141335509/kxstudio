@@ -109,22 +109,21 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
   };
 
   return (
-    <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 2, md: 4 }, alignItems: { md: 'center' } }}>
+    <Paper elevation={2} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box
         component="img"
         src={c.image}
         alt={c.title}
         sx={{
           display: 'block',
-          width: { xs: '100%', md: '40%' },
-          flexShrink: 0,
-          aspectRatio: '4 / 5',
+          width: '100%',
+          aspectRatio: { xs: '1 / 1', md: '4 / 5' },
           objectFit: 'cover',
           objectPosition: 'center top',
           borderRadius: 2,
         }}
       />
-      <Box sx={{ flex: 1, minWidth: 0, textAlign: { xs: 'center', md: 'left' } }}>
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', textAlign: 'center' }}>
       <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
         {c.badge}
       </Typography>
@@ -135,13 +134,13 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
       <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', lineHeight: 1.8 }}>
         {c.desc}
       </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: { xs: 'center', md: 'flex-start' }, mt: 2 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mt: 2 }}>
         {c.tags.map((t) => (
           <Chip key={t} label={t} size="small" variant="outlined" />
         ))}
       </Box>
 
-      <Box sx={{ mt: 3 }}>
+      <Box sx={{ mt: 'auto', pt: 3 }}>
         <Button
           variant="contained"
           size="large"
@@ -158,13 +157,13 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
           <Typography variant="body2" sx={{ mb: 1 }}>
             想第一时间知道它做出来没？留个邮箱（不留也行）
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'center', md: 'flex-start' }, flexWrap: 'wrap' }}>
+          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
             <TextField
               size="small"
               placeholder="邮箱或手机号"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              sx={{ minWidth: 220 }}
+              sx={{ flex: '1 1 160px' }}
             />
             <Button variant="outlined" onClick={notify} sx={{ textTransform: 'none' }}>
               通知我
@@ -187,7 +186,18 @@ const ConceptCard: React.FC<{ c: Concept }> = ({ c }) => {
   );
 };
 
+// 每次打开随机排序，免得排在前面的一直占便宜
+function shuffled<T>(list: T[]): T[] {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 const Concepts: React.FC = () => {
+  const [concepts] = useState(() => shuffled(CONCEPTS));
   return (
     <Box sx={{ py: { xs: 4, md: 6 }, px: 1 }}>
       <Typography variant="h4" component="h1" sx={{ textAlign: 'center', fontWeight: 600 }}>
@@ -196,8 +206,8 @@ const Concepts: React.FC = () => {
       <Typography sx={{ textAlign: 'center', mt: 1.5, mb: 4, color: 'text.secondary' }}>
         这些还只是点子，没有做出来。你点「我想玩」，我就知道先做哪个。
       </Typography>
-      <Box sx={{ display: 'grid', gap: 3, maxWidth: 900, mx: 'auto' }}>
-        {CONCEPTS.map((c) => (
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 3, maxWidth: { xs: 560, md: 1100 }, mx: 'auto' }}>
+        {concepts.map((c) => (
           <ConceptCard key={c.id} c={c} />
         ))}
       </Box>
