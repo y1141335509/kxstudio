@@ -36,7 +36,7 @@ const LIVE: Concept[] = [
     ],
   },
   { id: 'hello_emily', title: 'Hello Emily', hook: 'H1B 续签前夜，她把公司救了回来。', links: watch('https://www.youtube.com/shorts/bhOpL2qs_ng') },
-  { id: 'dahunye', title: '大婚之夜', hook: '他问你怕不怕。你的每个选择，他都记得。', links: play('/games/dahunye/') },
+  { id: 'dahunye', image: '/games/dahunye/cg1-jiejian.jpg', title: '大婚之夜', hook: '他问你怕不怕。你的每个选择，他都记得。', links: play('/games/dahunye/') },
   { id: 'eighteen', title: '十八岁那年，我生命的一束光', hook: '八年后在纽约，她好像又看见了他。' },
   { id: 'coffee_city', title: 'Coffee City', hook: '和柴犬店员一起把咖啡馆开大。', links: play('https://family-claude.taile17815.ts.net/coffee-city/') },
   { id: 'tilematch', title: '叠叠牌', hook: '三张一样就消掉，别让槽满了。', links: play('/games/tilematch/') },
@@ -268,7 +268,7 @@ const Concepts: React.FC = () => {
   const shown =
     tab === 0
       ? all.filter((c) => filter === '全部' || (CATEGORY[c.id] || '现代') === filter)
-      : [...LIVE, ...CONCEPTS].filter((c) => c.links);
+      : [...LIVE, ...CONCEPTS].filter((c) => c.links).sort((a, b) => Number(!!b.image) - Number(!!a.image));
 
   return (
     <Box sx={{ py: { xs: 3, md: 5 }, px: 1 }}>
